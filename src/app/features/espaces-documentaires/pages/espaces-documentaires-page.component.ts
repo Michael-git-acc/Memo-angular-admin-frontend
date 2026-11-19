@@ -9,6 +9,8 @@ import {
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Dialog, DialogModule } from '@angular/cdk/dialog';
+import { SessionService } from '@core/services/session.service';
+import { ToastService } from '@shared/ui/toast/toast.service';
 import { EspacesDocumentairesApiService } from '../services/espaces-documentaires-api.service';
 import {
   EspaceDocumentaire,
@@ -98,14 +100,16 @@ interface WeaveColumn {
                 </button>
               </div>
 
-              <!-- Bouton CTA principal -->
-              <button
-                type="button"
-                class="btn-nouveau"
-                (click)="ouvrirModalCreation()"
-              >
-                + Nouvel espace
-              </button>
+              <!-- Bouton CTA principal (masqué en lecture seule) -->
+              @if (peutGerer()) {
+                <button
+                  type="button"
+                  class="btn-nouveau"
+                  (click)="ouvrirModalCreation()"
+                >
+                  + Nouvel espace
+                </button>
+              }
             </div>
           </div>
         </header>
@@ -1316,6 +1320,20 @@ interface WeaveColumn {
 export class EspacesDocumentairesPageComponent implements OnInit {
   private readonly apiService = inject(EspacesDocumentairesApiService);
   private readonly dialog = inject(Dialog);
+  private readonly session = inject(SessionService);
+  private readonly toast = inject(ToastService);
+
+  /**
+   * Sans `gerer_espaces`, un administrateur voit le catalogue de son école en lecture seule
+   * (README Espaces, section 12). Le backend applique la même règle.
+   */
+  readonly peutGerer = computed(() => this.session.aPermission('gerer_espaces'));
+
+  private verifierDroitGestion(): boolean {
+    if (this.peutGerer()) return true;
+    this.toast.info('Lecture seule : la permission « Gérer les espaces » est nécessaire pour modifier.');
+    return false;
+  }
 
   // Signaux d'état
   readonly vueCourante = signal<'arbre' | 'liste'>('arbre');
@@ -1451,6 +1469,7 @@ export class EspacesDocumentairesPageComponent implements OnInit {
   }
 
   ouvrirModalCreation(parentParDefautId?: string | null, typeParDefautId?: string | null): void {
+    if (!this.verifierDroitGestion()) return;
     const dialogRef = this.dialog.open<CreationEspaceForm>(EspaceFormModalComponent, {
       data: {
         titre: 'Créer un nouvel espace documentaire',
@@ -1478,6 +1497,7 @@ export class EspacesDocumentairesPageComponent implements OnInit {
   }
 
   ouvrirModalModification(espace: EspaceDocumentaire): void {
+    if (!this.verifierDroitGestion()) return;
     const dialogRef = this.dialog.open<ModificationEspaceForm>(EspaceFormModalComponent, {
       data: {
         titre: `Modifier l'espace « ${espace.nom} »`,
@@ -1503,6 +1523,7 @@ export class EspacesDocumentairesPageComponent implements OnInit {
   }
 
   ouvrirModalDeplacement(espace: EspaceDocumentaire): void {
+    if (!this.verifierDroitGestion()) return;
     const dialogRef = this.dialog.open<DeplacerEspaceForm>(EspaceDeplacerModalComponent, {
       data: {
         espace,
@@ -1525,6 +1546,7 @@ export class EspacesDocumentairesPageComponent implements OnInit {
   }
 
   changerStatutEspace(espace: EspaceDocumentaire): void {
+    if (!this.verifierDroitGestion()) return;
     const nouveauStatut = espace.statut === 'actif' ? 'inactif' : 'actif';
     this.apiService.changerStatut(espace.id, nouveauStatut).subscribe({
       next: (maj) => {
@@ -1535,6 +1557,7 @@ export class EspacesDocumentairesPageComponent implements OnInit {
   }
 
   supprimerEspace(espace: EspaceDocumentaire): void {
+    if (!this.verifierDroitGestion()) return;
     if (confirm(`Êtes-vous sûr de vouloir supprimer définitivement l'espace « ${espace.nom} » ?`)) {
       this.apiService.supprimerEspace(espace.id).subscribe({
         next: () => {

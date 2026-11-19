@@ -34,6 +34,8 @@ export const routes: Routes = [
       },
       {
         path: 'ecoles',
+        canActivate: [permissionGuard],
+        data: { permission: 'gerer_ecoles' },
         loadChildren: () =>
           import('@features/ecoles/ecoles.routes').then((m) => m.ECOLES_ROUTES),
       },

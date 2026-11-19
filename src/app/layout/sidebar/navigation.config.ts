@@ -6,7 +6,7 @@ export interface NavigationEntry {
 
 export const NAVIGATION_ENTRIES: readonly NavigationEntry[] = [
   { libelle: 'Tableau de bord', route: '/tableau-de-bord' },
-  { libelle: 'Écoles', route: '/ecoles' },
+  { libelle: 'Écoles', route: '/ecoles', permission: 'gerer_ecoles' },
   { libelle: 'Utilisateurs', route: '/utilisateurs', permission: 'gerer_utilisateurs' },
   { libelle: 'Rôles et permissions', route: '/roles', permission: 'gerer_roles' },
   { libelle: 'Affectations', route: '/affectations', permission: 'gerer_utilisateurs' },

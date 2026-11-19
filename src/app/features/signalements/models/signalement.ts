@@ -1,2 +1,3 @@
 // TODO: Définir les modèles pour les signalements
-export interface Signalement {}
+// Type provisoire en attendant la réalisation du module.
+export type Signalement = Record<string, unknown>;

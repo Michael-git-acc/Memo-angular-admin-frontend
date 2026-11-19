@@ -48,8 +48,35 @@ export class SessionService {
     return this._jetonAcces();
   }
 
+  readonly estAdminPlateforme: Signal<boolean> = computed(
+    () => this._utilisateur()?.estAdminPlateforme ?? false,
+  );
+
+  /** L'utilisateur possède-t-il cette permission dans au moins une école ? */
   aPermission(code: string): boolean {
     const userPermissions = this.permissions();
     return userPermissions.includes(code as Permission);
+  }
+
+  /**
+   * Écoles dans lesquelles l'utilisateur possède la permission.
+   * `null` signifie « toutes les écoles » (administrateur de plateforme).
+   * Ce n'est qu'un confort d'affichage : le backend vérifie toujours les droits.
+   */
+  ecolesPour(code: string): string[] | null {
+    const utilisateur = this._utilisateur();
+    if (!utilisateur) return [];
+    if (utilisateur.estAdminPlateforme && utilisateur.permissions.includes(code as Permission)) {
+      return null;
+    }
+    return Object.entries(utilisateur.permissionsParEcole ?? {})
+      .filter(([, codes]) => codes.includes(code as Permission))
+      .map(([ecoleId]) => ecoleId);
+  }
+
+  /** L'utilisateur possède-t-il la permission dans cette école ? */
+  peutDansEcole(code: string, ecoleId: string | null | undefined): boolean {
+    const ecoles = this.ecolesPour(code);
+    return ecoles === null || (!!ecoleId && ecoles.includes(ecoleId));
   }
 }
