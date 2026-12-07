@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { authGuard } from '@core/guards/auth.guard';
 import { guestGuard } from '@core/guards/guest.guard';
 import { permissionGuard } from '@core/guards/permission.guard';
+import { administrateurGuard } from '@core/guards/administrateur.guard';
 import { ShellComponent } from '@layout/shell.component';
 
 export const routes: Routes = [
@@ -80,6 +81,7 @@ export const routes: Routes = [
       },
       {
         path: 'signalements',
+        canActivate: [administrateurGuard],
         loadChildren: () =>
           import('@features/signalements/signalements.routes').then(
             (m) => m.SIGNALEMENTS_ROUTES,
@@ -87,6 +89,7 @@ export const routes: Routes = [
       },
       {
         path: 'audit',
+        canActivate: [administrateurGuard],
         loadChildren: () =>
           import('@features/audit/audit.routes').then((m) => m.AUDIT_ROUTES),
       },

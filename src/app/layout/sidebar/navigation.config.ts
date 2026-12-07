@@ -2,6 +2,8 @@ export interface NavigationEntry {
   libelle: string;
   route: string;
   permission?: string;
+  /** Réservé aux administrateurs (école ou plateforme). */
+  administrateur?: boolean;
 }
 
 export const NAVIGATION_ENTRIES: readonly NavigationEntry[] = [
@@ -12,6 +14,6 @@ export const NAVIGATION_ENTRIES: readonly NavigationEntry[] = [
   { libelle: 'Affectations', route: '/affectations', permission: 'gerer_utilisateurs' },
   { libelle: 'Espaces documentaires', route: '/espaces-documentaires' },
   { libelle: 'Documents', route: '/documents', permission: 'alimenter' },
-  { libelle: 'Signalements', route: '/signalements' },
-  { libelle: 'Audit', route: '/audit' },
+  { libelle: 'Signalements', route: '/signalements', administrateur: true },
+  { libelle: 'Audit', route: '/audit', administrateur: true },
 ];

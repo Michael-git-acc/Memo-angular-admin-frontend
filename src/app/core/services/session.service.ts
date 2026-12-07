@@ -52,6 +52,15 @@ export class SessionService {
     () => this._utilisateur()?.estAdminPlateforme ?? false,
   );
 
+  /**
+   * Administrateur d'au moins une école, ou de la plateforme : accès aux écrans de supervision
+   * (signalements, audit). Le backend applique la même règle.
+   */
+  readonly estAdministrateur: Signal<boolean> = computed(() => {
+    const utilisateur = this._utilisateur();
+    return !!utilisateur && (!!utilisateur.estAdminPlateforme || (utilisateur.ecolesAdministrees?.length ?? 0) > 0);
+  });
+
   /** L'utilisateur possède-t-il cette permission dans au moins une école ? */
   aPermission(code: string): boolean {
     const userPermissions = this.permissions();
