@@ -165,9 +165,7 @@ export class DataTableComponent<T = Record<string, unknown>> {
   protected readonly sortKey = signal<string | null>(null);
   protected readonly sortDirection = signal<'asc' | 'desc'>('asc');
 
-  get hasRowClick(): boolean {
-    return true;
-  }
+  protected readonly hasRowClick = true;
 
   protected toggleSort(key: string): void {
     let nextDir: 'asc' | 'desc' = 'asc';

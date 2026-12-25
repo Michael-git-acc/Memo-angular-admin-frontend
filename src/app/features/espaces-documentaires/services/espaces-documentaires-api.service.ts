@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import { environment } from '@env/environment';
 import {
   EspaceDocumentaire,
@@ -85,12 +85,14 @@ export class EspacesDocumentairesApiService {
   }
 
   /**
-   * Récupère la liste des écoles pour les filtres et formulaires
+   * Récupère la liste des écoles visibles par l'utilisateur pour les filtres et formulaires.
+   * `/ecoles/options` est ouvert à tout administrateur, contrairement à `/ecoles`
+   * (réservé à `gerer_ecoles`).
    */
   getEcoles(): Observable<{ data: { id: string; nom: string }[] }> {
-    return this.http.get<{ data: { id: string; nom: string }[] }>(`${environment.apiUrl}/ecoles`, {
-      params: { page: '1', limit: '100' },
-    });
+    return this.http
+      .get<{ id: string; nom: string }[]>(`${environment.apiUrl}/ecoles/options`)
+      .pipe(map((ecoles) => ({ data: ecoles })));
   }
 
   /**

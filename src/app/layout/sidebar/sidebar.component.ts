@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { HasPermissionDirective } from '@shared/directives/has-permission.directive';
+import { SessionService } from '@core/services/session.service';
 import { NAVIGATION_ENTRIES } from './navigation.config';
 
 @Component({
@@ -13,7 +14,7 @@ import { NAVIGATION_ENTRIES } from './navigation.config';
       </div>
 
       <ul class="nav-list">
-        @for (entry of navEntries; track entry.route) {
+        @for (entry of navEntries(); track entry.route) {
           @if (entry.permission) {
             <ng-container *appHasPermission="entry.permission">
               <li class="nav-item">
@@ -104,5 +105,10 @@ import { NAVIGATION_ENTRIES } from './navigation.config';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SidebarComponent {
-  protected readonly navEntries = NAVIGATION_ENTRIES;
+  private readonly session = inject(SessionService);
+
+  /** Entrées visibles : les écrans de supervision n'apparaissent qu'aux administrateurs. */
+  protected readonly navEntries = computed(() =>
+    NAVIGATION_ENTRIES.filter((entry) => !entry.administrateur || this.session.estAdministrateur()),
+  );
 }
